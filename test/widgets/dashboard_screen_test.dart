@@ -97,5 +97,35 @@ void main() {
       expect(find.text('All caught up!'), findsOneWidget);
       expect(find.text('No items currently out or due back.'), findsOneWidget);
     });
+
+    testWidgets('renders Due soon list, Recent activity feed, and Settings shortcut', (tester) async {
+      await appState.lendItem(
+        itemName: 'Atomic Habits',
+        category: ItemCategory.books,
+        borrowerName: 'Aarav',
+        lentDate: DateTime.now().subtract(const Duration(days: 2)),
+        expectedReturnDate: DateTime.now().add(const Duration(days: 1)),
+      );
+      final returnedLoan = await appState.lendItem(
+        itemName: 'Kindle Paperwhite',
+        category: ItemCategory.other,
+        borrowerName: 'Priya',
+        lentDate: DateTime.now().subtract(const Duration(days: 5)),
+        expectedReturnDate: DateTime.now().subtract(const Duration(days: 1)),
+      );
+      await appState.markReturned(returnedLoan.id!, DateTime.now());
+
+      await tester.pumpWidget(createWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Due soon'), findsOneWidget);
+      expect(find.text('Lent to Aarav'), findsOneWidget);
+      expect(find.text('Recent activity'), findsOneWidget);
+      expect(find.text('Priya returned Kindle Paperwhite'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      expect(appState.selectedNavIndex, 4);
+    });
   });
 }

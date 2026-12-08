@@ -58,6 +58,12 @@ void main() {
       expect(find.text('Longest Outstanding Loan'), findsOneWidget);
       expect(find.text('Loans per Category'), findsOneWidget);
       expect(find.text('General Summary'), findsOneWidget);
+      expect(find.text('Total Lent'), findsOneWidget);
+      expect(find.text('Currently Out'), findsOneWidget);
+      expect(find.text('Returned'), findsOneWidget);
+      expect(find.text('Monthly Lends'), findsOneWidget);
+      expect(find.text('Most-Lent Items'), findsOneWidget);
+      expect(find.text('1 lend'), findsOneWidget);
     });
   });
 }

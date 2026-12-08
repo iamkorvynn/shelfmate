@@ -151,5 +151,40 @@ void main() {
       expect(find.text('Microscope'), findsOneWidget);
       expect(find.text('Camera'), findsOneWidget);
     });
+
+    testWidgets('status filter chips filter Overdue and Due soon items', (tester) async {
+      await appState.lendItem(
+        itemName: 'Overdue Charger',
+        category: ItemCategory.chargers,
+        borrowerName: 'Meera',
+        lentDate: DateTime.now().subtract(const Duration(days: 10)),
+        expectedReturnDate: DateTime.now().subtract(const Duration(days: 2)),
+      );
+      await appState.lendItem(
+        itemName: 'Tomorrow Drill',
+        category: ItemCategory.other,
+        borrowerName: 'Rohan',
+        lentDate: DateTime.now().subtract(const Duration(days: 2)),
+        expectedReturnDate: DateTime.now().add(const Duration(days: 1)),
+      );
+
+      await tester.pumpWidget(createWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Overdue 2d'), findsOneWidget);
+      expect(find.text('Due tomorrow'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Overdue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Overdue Charger'), findsOneWidget);
+      expect(find.text('Tomorrow Drill'), findsNothing);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Due soon'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Overdue Charger'), findsNothing);
+      expect(find.text('Tomorrow Drill'), findsOneWidget);
+    });
   });
 }

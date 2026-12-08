@@ -43,8 +43,19 @@ void main() {
       expect(find.text('Export Data (CSV)'), findsOneWidget);
       expect(find.text('Backup Data (JSON)'), findsOneWidget);
       expect(find.text('Restore Data (JSON)'), findsOneWidget);
+      expect(find.text('DANGER ZONE'), findsOneWidget);
       expect(find.text('Clear All Data'), findsOneWidget);
       expect(find.text('ABOUT SHELFMATE'), findsOneWidget);
+    });
+
+    testWidgets('tapping loan period preset chip updates defaultLoanPeriodDays', (tester) async {
+      await tester.pumpWidget(createWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ChoiceChip, '30 days'));
+      await tester.pumpAndSettle();
+
+      expect(appState.settings.defaultLoanPeriodDays, 30);
     });
 
     testWidgets('toggling 24-hour clock updates settings in state', (tester) async {

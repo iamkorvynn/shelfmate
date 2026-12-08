@@ -2,11 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shelfmate/models/category.dart';
 import 'package:shelfmate/models/loan_status.dart';
+import 'package:shelfmate/ui/common/borrower_avatar.dart';
 import 'package:shelfmate/ui/common/category_badge.dart';
 import 'package:shelfmate/ui/common/confirm_dialog.dart';
 import 'package:shelfmate/ui/common/empty_state_view.dart';
 import 'package:shelfmate/ui/common/metric_card.dart';
+import 'package:shelfmate/ui/common/shelf_app_bar.dart';
 import 'package:shelfmate/ui/common/status_badge.dart';
+import 'package:shelfmate/ui/theme/app_theme.dart';
 
 void main() {
   Widget buildTestableWidget(Widget child) {
@@ -186,6 +189,49 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(result, isTrue);
+    });
+  });
+
+  group('ShelfAppBar & BorrowerAvatar Widgets', () {
+    testWidgets('ShelfAppBar renders title, shelf icon, and settings action', (tester) async {
+      var settingsTapped = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(
+            appBar: ShelfAppBar(
+              title: 'ShelfMate',
+              onSettingsTap: () => settingsTapped = true,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('ShelfMate'), findsOneWidget);
+      expect(find.byIcon(Icons.shelves), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      expect(settingsTapped, isTrue);
+    });
+
+    testWidgets('BorrowerAvatar extracts initials and renders in dark theme', (tester) async {
+      expect(BorrowerAvatar.initialsFor('Aarav Mehta'), 'AM');
+      expect(BorrowerAvatar.initialsFor('Meera'), 'ME');
+      expect(BorrowerAvatar.initialsFor(''), '?');
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          home: const Scaffold(
+            body: BorrowerAvatar(
+              name: 'Aarav Mehta',
+              urgency: DueUrgency.overdue,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('AM'), findsOneWidget);
     });
   });
 }

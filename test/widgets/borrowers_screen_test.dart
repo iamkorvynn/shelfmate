@@ -81,6 +81,44 @@ void main() {
       expect(find.text('Currently Borrowed (1)'), findsOneWidget);
       expect(find.text('Batmobile Manual'), findsOneWidget);
       expect(find.text('Lend to Friend'), findsOneWidget);
+      expect(find.text('Call'), findsOneWidget);
+      expect(find.text('Message'), findsOneWidget);
+    });
+
+    testWidgets('searches borrowers and displays All returned pill when loans returned', (tester) async {
+      final b1 = await appState.addBorrower('Aarav Mehta', '555-1111');
+      final b2 = await appState.addBorrower('Priya Kapoor', '555-2222');
+      final loan = await appState.lendItem(
+        itemName: 'Dune',
+        category: ItemCategory.books,
+        borrowerId: b2,
+        borrowerName: 'Priya Kapoor',
+        lentDate: DateTime.now().subtract(const Duration(days: 4)),
+        expectedReturnDate: DateTime.now().add(const Duration(days: 3)),
+      );
+      await appState.markReturned(loan.id!, DateTime.now());
+      await appState.lendItem(
+        itemName: 'Atomic Habits',
+        category: ItemCategory.books,
+        borrowerId: b1,
+        borrowerName: 'Aarav Mehta',
+        lentDate: DateTime.now(),
+        expectedReturnDate: DateTime.now().add(const Duration(days: 5)),
+      );
+
+      await tester.pumpWidget(createWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 borrowers'), findsOneWidget);
+      expect(find.text('AM'), findsOneWidget);
+      expect(find.text('PK'), findsOneWidget);
+      expect(find.text('All returned'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).first, 'priya');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Priya Kapoor'), findsOneWidget);
+      expect(find.text('Aarav Mehta'), findsNothing);
     });
   });
 }

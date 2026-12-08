@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shelfmate/models/loan.dart';
 import 'package:shelfmate/services/date_formatter.dart';
+import 'package:shelfmate/ui/common/borrower_avatar.dart';
 import 'package:shelfmate/ui/common/category_badge.dart';
 import 'package:shelfmate/ui/common/status_badge.dart';
+import 'package:shelfmate/ui/theme/app_theme.dart';
 
 class NextDueCard extends StatelessWidget {
   final Loan? loan;
@@ -17,37 +19,49 @@ class NextDueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loan == null) {
+      final returnedColors = AppTheme.urgencyColors(context, loan?.getUrgency() ?? .returned);
       return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        padding: const EdgeInsets.all(20),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardBackground(context),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: AppTheme.cardBorder(context)),
         ),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.green.shade50,
+                color: returnedColors.bg,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.check_circle_outline, color: Colors.green.shade700, size: 28),
+              child: Icon(
+                Icons.check_circle_outline_rounded,
+                color: returnedColors.fg,
+                size: 24,
+              ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'All caught up!',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: AppTheme.textPrimary(context),
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'No items currently out or due back.',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                    style: TextStyle(
+                      color: AppTheme.textSecondary(context),
+                      fontSize: 13,
+                    ),
                   ),
                 ],
               ),
@@ -59,20 +73,24 @@ class NextDueCard extends StatelessWidget {
 
     final urgency = loan!.getUrgency();
     final isOverdue = loan!.isOverdue();
+    final urgencyColors = AppTheme.urgencyColors(context, urgency);
+    final teal = AppTheme.brandTeal(context);
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isOverdue ? const Color(0xFFFFF8F8) : Colors.white,
+        color: AppTheme.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isOverdue ? Colors.red.shade200 : const Color(0xFF006D77).withValues(alpha: 0.3),
-          width: 1.5,
+          color: isOverdue
+              ? urgencyColors.fg.withValues(alpha: 0.4)
+              : teal.withValues(alpha: 0.3),
+          width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: (isOverdue ? Colors.red : const Color(0xFF006D77)).withValues(alpha: 0.06),
+            color: (isOverdue ? urgencyColors.fg : teal).withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -88,17 +106,17 @@ class NextDueCard extends StatelessWidget {
                 children: [
                   Icon(
                     isOverdue ? Icons.warning_rounded : Icons.alarm_on_rounded,
-                    size: 18,
-                    color: isOverdue ? Colors.red.shade700 : const Color(0xFF006D77),
+                    size: 16,
+                    color: isOverdue ? urgencyColors.fg : teal,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     'NEXT ITEM DUE BACK',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                      color: isOverdue ? Colors.red.shade700 : const Color(0xFF006D77),
+                      letterSpacing: 0.6,
+                      color: isOverdue ? urgencyColors.fg : teal,
                     ),
                   ),
                 ],
@@ -108,38 +126,38 @@ class NextDueCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              BorrowerAvatar(
+                name: loan!.borrowerName,
+                radius: 20,
+                urgency: urgency,
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       loan!.itemName,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A1A),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.textPrimary(context),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.person, size: 14, color: Colors.grey),
-                        const SizedBox(width: 4),
-                        Text(
-                          loan!.borrowerName,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.grey.shade800,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 2),
+                    Text(
+                      loan!.borrowerName,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.textSecondary(context),
+                      ),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               CategoryBadge(category: loan!.itemCategory),
             ],
           ),
@@ -147,29 +165,33 @@ class NextDueCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: BorderRadius.circular(10),
+              color: AppTheme.subtleFill(context),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Expected: ${DateFormatter.formatDate(loan!.expectedReturnDate)} (${DateFormatter.formatRelativeDays(loan!.expectedReturnDate)})',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isOverdue ? Colors.red.shade700 : Colors.grey.shade800,
+                Expanded(
+                  child: Text(
+                    'Expected: ${DateFormatter.formatDate(loan!.expectedReturnDate)} (${DateFormatter.formatRelativeDays(loan!.expectedReturnDate)})',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isOverdue
+                          ? urgencyColors.fg
+                          : AppTheme.textSecondary(context),
+                    ),
                   ),
                 ),
                 if (onReturn != null)
                   TextButton.icon(
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       visualDensity: VisualDensity.compact,
                     ),
                     onPressed: onReturn,
-                    icon: const Icon(Icons.assignment_turned_in, size: 16),
-                    label: const Text('Return', style: TextStyle(fontSize: 12)),
+                    icon: const Icon(Icons.check_rounded, size: 16),
+                    label: const Text('Return', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
               ],
             ),

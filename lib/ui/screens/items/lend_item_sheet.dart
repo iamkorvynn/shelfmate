@@ -4,6 +4,7 @@ import 'package:shelfmate/models/category.dart';
 import 'package:shelfmate/models/item.dart';
 import 'package:shelfmate/services/date_formatter.dart';
 import 'package:shelfmate/state/app_state.dart';
+import 'package:shelfmate/ui/theme/app_theme.dart';
 
 class LendItemSheet extends StatefulWidget {
   final Item? preselectedItem;
@@ -108,11 +109,12 @@ class _LendItemSheetState extends State<LendItemSheet> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final appState = AppState.of(context);
+    final teal = AppTheme.brandTeal(context);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: AppTheme.cardBackground(context),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
       constraints: BoxConstraints(
@@ -125,13 +127,12 @@ class _LendItemSheetState extends State<LendItemSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Handle bar
               Center(
                 child: Container(
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: AppTheme.cardBorder(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -140,12 +141,12 @@ class _LendItemSheetState extends State<LendItemSheet> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Lend an Item',
                     style: TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1A1A1A),
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary(context),
                     ),
                   ),
                   IconButton(
@@ -156,14 +157,13 @@ class _LendItemSheetState extends State<LendItemSheet> {
               ),
               const SizedBox(height: 16),
 
-              // Item Section
-              const Text(
+              Text(
                 'ITEM DETAILS',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
-                  color: Color(0xFF006D77),
+                  color: teal,
                 ),
               ),
               const SizedBox(height: 8),
@@ -222,14 +222,13 @@ class _LendItemSheetState extends State<LendItemSheet> {
               ),
               const SizedBox(height: 20),
 
-              // Borrower Section
-              const Text(
+              Text(
                 'BORROWER (FRIEND)',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
-                  color: Color(0xFF006D77),
+                  color: teal,
                 ),
               ),
               const SizedBox(height: 8),
@@ -284,14 +283,13 @@ class _LendItemSheetState extends State<LendItemSheet> {
               ),
               const SizedBox(height: 20),
 
-              // Loan Dates Section
-              const Text(
+              Text(
                 'LOAN DATES',
                 style: TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
-                  color: Color(0xFF006D77),
+                  color: teal,
                 ),
               ),
               const SizedBox(height: 8),
@@ -318,30 +316,37 @@ class _LendItemSheetState extends State<LendItemSheet> {
                           });
                         }
                       },
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(12),
-                          color: Colors.grey.shade50,
+                          border: Border.all(color: AppTheme.cardBorder(context)),
+                          borderRadius: BorderRadius.circular(14),
+                          color: AppTheme.subtleFill(context),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Date Lent',
-                              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textSecondary(context),
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                const Icon(Icons.calendar_today, size: 16, color: Color(0xFF006D77)),
+                                Icon(Icons.calendar_today, size: 16, color: teal),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     DateFormatter.formatDate(_lentDate, short: true),
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                      color: AppTheme.textPrimary(context),
+                                    ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -368,30 +373,37 @@ class _LendItemSheetState extends State<LendItemSheet> {
                           });
                         }
                       },
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                         decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(12),
-                          color: Colors.grey.shade50,
+                          border: Border.all(color: AppTheme.cardBorder(context)),
+                          borderRadius: BorderRadius.circular(14),
+                          color: AppTheme.subtleFill(context),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               'Expected Return',
-                              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textSecondary(context),
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Row(
                               children: [
-                                const Icon(Icons.event_available, size: 16, color: Color(0xFF006D77)),
+                                Icon(Icons.event_available, size: 16, color: teal),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(
                                     DateFormatter.formatDate(_expectedReturnDate, short: true),
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13,
+                                      color: AppTheme.textPrimary(context),
+                                    ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
@@ -440,8 +452,10 @@ class _LendItemSheetState extends State<LendItemSheet> {
                       Navigator.of(context).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Lent "${_itemNameController.text}" to ${_borrowerNameController.text}!'),
-                          backgroundColor: const Color(0xFF006D77),
+                          content: Text(
+                            'Lent "${_itemNameController.text}" to ${_borrowerNameController.text}!',
+                          ),
+                          backgroundColor: AppTheme.primaryColor,
                         ),
                       );
                     }
@@ -449,7 +463,7 @@ class _LendItemSheetState extends State<LendItemSheet> {
                   icon: const Icon(Icons.check_circle_outline),
                   label: const Text(
                     'Lend Item Now',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),

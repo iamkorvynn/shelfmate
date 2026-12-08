@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shelfmate/models/loan.dart';
+import 'package:shelfmate/models/loan_status.dart';
 import 'package:shelfmate/services/date_formatter.dart';
 import 'package:shelfmate/ui/common/category_badge.dart';
 import 'package:shelfmate/ui/common/status_badge.dart';
+import 'package:shelfmate/ui/theme/app_theme.dart';
 
 class LoanCard extends StatelessWidget {
   final Loan loan;
@@ -20,133 +22,153 @@ class LoanCard extends StatelessWidget {
     this.onTap,
   });
 
+  String _pillLabel(DueUrgency urgency) {
+    switch (urgency) {
+      case DueUrgency.overdue:
+        return 'Overdue ${loan.daysOverdue()}d';
+      case DueUrgency.dueToday:
+        return 'Due today';
+      case DueUrgency.dueTomorrow:
+        return 'Due tomorrow';
+      case DueUrgency.dueSoon:
+      case DueUrgency.onSchedule:
+        return 'Due ${DateFormatter.formatDate(loan.expectedReturnDate, short: true)}';
+      case DueUrgency.returned:
+        return 'Returned';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final urgency = loan.getUrgency();
     final isOut = loan.isOut;
+    final urgencyColors = AppTheme.urgencyColors(context, urgency);
+    final teal = AppTheme.brandTeal(context);
 
     return Card(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(14.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header: Item name + category badge
+              // Stitch row: category icon badge + item/borrower info + urgency pill
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: urgencyColors.bg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      loan.itemCategory.icon,
+                      size: 22,
+                      color: urgencyColors.fg,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           loan.itemName,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1A1A1A),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.textPrimary(context),
                           ),
                         ),
-                        if (loan.itemNotes != null && loan.itemNotes!.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            loan.itemNotes!,
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        const SizedBox(height: 2),
+                        Text(
+                          loan.borrowerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.textSecondary(context),
                           ),
-                        ],
+                        ),
                       ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  StatusBadge(
+                    urgency: urgency,
+                    customLabel: _pillLabel(urgency),
+                  ),
+                ],
+              ),
+
+              if (loan.itemNotes != null && loan.itemNotes!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  loan.itemNotes!,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.textSecondary(context),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+
+              const SizedBox(height: 10),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      isOut
+                          ? 'Lent ${DateFormatter.formatDate(loan.lentDate, short: true)} · ${DateFormatter.formatRelativeDays(loan.expectedReturnDate)}'
+                          : 'Out ${DateFormatter.formatDate(loan.lentDate, short: true)} → ${DateFormatter.formatDate(loan.returnedDate, short: true)} (${DateFormatter.formatDuration(loan.totalDaysOut())})',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isOut && loan.isOverdue() ? FontWeight.w600 : FontWeight.w500,
+                        color: isOut && loan.isOverdue()
+                            ? urgencyColors.fg
+                            : AppTheme.textSecondary(context),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
                   CategoryBadge(category: loan.itemCategory),
                 ],
               ),
-              const SizedBox(height: 12),
-
-              // Borrower row
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.person_outline, size: 16, color: Color(0xFF006D77)),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        loan.borrowerName,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2C3E50),
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (loan.borrowerPhone != null && loan.borrowerPhone!.isNotEmpty) ...[
-                      Text(
-                        loan.borrowerPhone!,
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-
-              // Dates & Status row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isOut ? 'Lent ${DateFormatter.formatDate(loan.lentDate, short: true)}'
-                              : 'Out: ${DateFormatter.formatDate(loan.lentDate, short: true)} → ${DateFormatter.formatDate(loan.returnedDate, short: true)}',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        isOut
-                            ? 'Due: ${DateFormatter.formatDate(loan.expectedReturnDate, short: true)} (${DateFormatter.formatRelativeDays(loan.expectedReturnDate)})'
-                            : 'Duration: ${DateFormatter.formatDuration(loan.totalDaysOut())}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: isOut && loan.isOverdue() ? Colors.red.shade700 : Colors.grey.shade800,
-                        ),
-                      ),
-                    ],
-                  ),
-                  StatusBadge(urgency: urgency),
-                ],
-              ),
 
               if (loan.notes != null && loan.notes!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.amber.shade50,
-                    borderRadius: BorderRadius.circular(6),
+                    color: AppTheme.urgencyColors(context, DueUrgency.dueSoon).bg,
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.notes, size: 14, color: Colors.amber.shade900),
+                      Icon(
+                        Icons.notes_rounded,
+                        size: 14,
+                        color: AppTheme.urgencyColors(context, DueUrgency.dueSoon).fg,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           loan.notes!,
-                          style: TextStyle(fontSize: 11, color: Colors.amber.shade900),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.urgencyColors(context, DueUrgency.dueSoon).fg,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -156,46 +178,52 @@ class LoanCard extends StatelessWidget {
                 ),
               ],
 
-              const SizedBox(height: 12),
-              const Divider(height: 1),
-              const SizedBox(height: 8),
-
-              // Action buttons row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (onDelete != null) ...[
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, size: 20),
-                      color: Colors.grey.shade600,
-                      tooltip: 'Delete Loan',
-                      onPressed: onDelete,
-                    ),
-                    const Spacer(),
+              if (onDelete != null || (isOut && onReturn != null) || (!isOut && onLendAgain != null)) ...[
+                const SizedBox(height: 10),
+                const Divider(height: 1),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (onDelete != null) ...[
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, size: 20),
+                        color: AppTheme.textSecondary(context),
+                        tooltip: 'Delete Loan',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onDelete,
+                      ),
+                      const Spacer(),
+                    ],
+                    if (isOut && onReturn != null)
+                      OutlinedButton.icon(
+                        onPressed: onReturn,
+                        icon: const Icon(Icons.check_rounded, size: 16),
+                        label: const Text('Mark Returned', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: teal,
+                          side: BorderSide(color: AppTheme.cardBorder(context)),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                    if (!isOut && onLendAgain != null)
+                      OutlinedButton.icon(
+                        onPressed: onLendAgain,
+                        icon: const Icon(Icons.refresh_rounded, size: 16),
+                        label: const Text('Lend Again', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: teal,
+                          side: BorderSide(color: AppTheme.cardBorder(context)),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
                   ],
-                  if (isOut && onReturn != null)
-                    FilledButton.icon(
-                      onPressed: onReturn,
-                      icon: const Icon(Icons.assignment_turned_in_outlined, size: 16),
-                      label: const Text('Mark Returned', style: TextStyle(fontSize: 13)),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF006D77),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                  if (!isOut && onLendAgain != null)
-                    OutlinedButton.icon(
-                      onPressed: onLendAgain,
-                      icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: const Text('Lend Again', style: TextStyle(fontSize: 13)),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    ),
-                ],
-              ),
+                ),
+              ],
             ],
           ),
         ),

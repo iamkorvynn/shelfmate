@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../theme/app_theme.dart';
 
 class ConfirmDialog extends StatelessWidget {
   final String title;
@@ -40,9 +41,24 @@ class ConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: AppTheme.cardBackground(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-      content: Text(message, style: TextStyle(color: Colors.grey.shade700, fontSize: 14)),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          fontSize: 18,
+          color: AppTheme.textPrimary(context),
+        ),
+      ),
+      content: Text(
+        message,
+        style: TextStyle(
+          color: AppTheme.textSecondary(context),
+          fontSize: 14,
+          height: 1.4,
+        ),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
@@ -51,7 +67,7 @@ class ConfirmDialog extends StatelessWidget {
         FilledButton(
           style: isDestructive
               ? FilledButton.styleFrom(
-                  backgroundColor: Colors.red.shade700,
+                  backgroundColor: AppTheme.overdueFgLight,
                   foregroundColor: Colors.white,
                 )
               : null,

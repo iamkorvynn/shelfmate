@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../models/loan_status.dart';
+import '../theme/app_theme.dart';
 
 class StatusBadge extends StatelessWidget {
   final DueUrgency urgency;
@@ -13,24 +14,25 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppTheme.urgencyColors(context, urgency);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: urgency.backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: urgency.textColor.withValues(alpha: 0.3), width: 1),
+        color: colors.bg,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(urgency.icon, size: 14, color: urgency.textColor),
+          Icon(urgency.icon, size: 14, color: colors.fg),
           const SizedBox(width: 4),
           Text(
             customLabel ?? urgency.label,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: urgency.textColor,
+              color: colors.fg,
             ),
           ),
         ],

@@ -1,9 +1,12 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shelfmate/state/app_state.dart';
+import 'package:shelfmate/ui/common/borrower_avatar.dart';
 import 'package:shelfmate/ui/common/confirm_dialog.dart';
 import 'package:shelfmate/ui/screens/items/lend_item_sheet.dart';
 import 'package:shelfmate/ui/screens/items/mark_returned_dialog.dart';
 import 'package:shelfmate/ui/screens/items/widgets/loan_card.dart';
+import 'package:shelfmate/ui/theme/app_theme.dart';
 import 'widgets/add_borrower_dialog.dart';
 
 class BorrowerDetailScreen extends StatelessWidget {
@@ -11,10 +14,30 @@ class BorrowerDetailScreen extends StatelessWidget {
 
   const BorrowerDetailScreen({super.key, required this.borrowerId});
 
+  Future<void> _handleContactAction(
+    BuildContext context, {
+    required String actionLabel,
+    String? phone,
+  }) async {
+    if (phone == null || phone.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No phone number saved for $actionLabel.')),
+      );
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: phone.trim()));
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Copied ${phone.trim()} for $actionLabel')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = AppState.of(context);
-    final borrowers = appState.borrowers.where((b) => b.id == borrowerId).toList();
+    final borrowers =
+        appState.borrowers.where((b) => b.id == borrowerId).toList();
 
     if (borrowers.isEmpty) {
       return Scaffold(
@@ -24,8 +47,12 @@ class BorrowerDetailScreen extends StatelessWidget {
     }
 
     final borrower = borrowers.first;
-    final activeLoans = appState.activeLoans.where((l) => l.borrowerId == borrower.id).toList();
-    final returnedLoans = appState.returnedLoans.where((l) => l.borrowerId == borrower.id).toList();
+    final activeLoans =
+        appState.activeLoans.where((l) => l.borrowerId == borrower.id).toList();
+    final returnedLoans = appState.returnedLoans
+        .where((l) => l.borrowerId == borrower.id)
+        .toList();
+    final teal = AppTheme.brandTeal(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -34,7 +61,8 @@ class BorrowerDetailScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             tooltip: 'Edit Friend',
-            onPressed: () => AddBorrowerDialog.show(context, existingBorrower: borrower),
+            onPressed: () =>
+                AddBorrowerDialog.show(context, existingBorrower: borrower),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
@@ -58,86 +86,91 @@ class BorrowerDetailScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 80),
+        padding: const EdgeInsets.only(bottom: 92),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Profile Card
+            // Stitch Borrower Header Card
             Container(
-              margin: const EdgeInsets.all(16),
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardBackground(context),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade200),
+                border: Border.all(color: AppTheme.cardBorder(context)),
               ),
-              child: Row(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: const Color(0xFF006D77).withValues(alpha: 0.12),
-                    child: Text(
-                      borrower.name.isNotEmpty ? borrower.name[0].toUpperCase() : '?',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF006D77),
-                      ),
+                  BorrowerAvatar(name: borrower.name, radius: 34),
+                  const SizedBox(height: 12),
+                  Text(
+                    borrower.name,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary(context),
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          borrower.name,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                        if (borrower.phone != null && borrower.phone!.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.phone, size: 14, color: Colors.grey),
-                              const SizedBox(width: 4),
-                              Text(
-                                borrower.phone!,
-                                style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
-                              ),
-                            ],
-                          ),
-                        ],
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: activeLoans.isNotEmpty
-                                    ? Colors.amber.shade100
-                                    : Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '${activeLoans.length} Out Now',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: activeLoans.isNotEmpty
-                                      ? Colors.amber.shade900
-                                      : Colors.grey.shade700,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${activeLoans.length + returnedLoans.length} total loans',
-                              style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                            ),
-                          ],
-                        ),
-                      ],
+                  const SizedBox(height: 4),
+                  Text(
+                    '${activeLoans.length} Out Now · ${returnedLoans.length} returned',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textSecondary(context),
                     ),
+                  ),
+                  if (borrower.phone != null && borrower.phone!.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      borrower.phone!,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: teal,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ContactActionButton(
+                          icon: Icons.call_outlined,
+                          label: 'Call',
+                          onTap: () => _handleContactAction(
+                            context,
+                            actionLabel: 'Call',
+                            phone: borrower.phone,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ContactActionButton(
+                          icon: Icons.chat_bubble_outline_rounded,
+                          label: 'Message',
+                          onTap: () => _handleContactAction(
+                            context,
+                            actionLabel: 'Message',
+                            phone: borrower.phone,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ContactActionButton(
+                          icon: Icons.edit_outlined,
+                          label: 'Edit',
+                          onTap: () => AddBorrowerDialog.show(
+                            context,
+                            existingBorrower: borrower,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -145,32 +178,37 @@ class BorrowerDetailScreen extends StatelessWidget {
 
             // Currently Out Section
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-              child: Text(
-                'Currently Borrowed (${activeLoans.length})',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
-                ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+              child: Row(
+                children: [
+                  Text(
+                    'Currently Borrowed (${activeLoans.length})',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary(context),
+                    ),
+                  ),
+                ],
               ),
             ),
 
             if (activeLoans.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'No items currently borrowed by ${borrower.name}.',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppTheme.cardBackground(context),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppTheme.cardBorder(context)),
+                ),
+                child: Center(
+                  child: Text(
+                    'No items currently borrowed by ${borrower.name}.',
+                    style: TextStyle(
+                      color: AppTheme.textSecondary(context),
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -188,36 +226,37 @@ class BorrowerDetailScreen extends StatelessWidget {
                 );
               }),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
 
             // Borrowing History Section
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               child: Text(
                 'Borrowing History (${returnedLoans.length})',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary(context),
                 ),
               ),
             ),
 
             if (returnedLoans.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'No past returned loans for ${borrower.name}.',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppTheme.cardBackground(context),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppTheme.cardBorder(context)),
+                ),
+                child: Center(
+                  child: Text(
+                    'No past returned loans for ${borrower.name}.',
+                    style: TextStyle(
+                      color: AppTheme.textSecondary(context),
+                      fontSize: 13,
                     ),
                   ),
                 ),
@@ -248,6 +287,49 @@ class BorrowerDetailScreen extends StatelessWidget {
         },
         icon: const Icon(Icons.add),
         label: const Text('Lend to Friend'),
+      ),
+    );
+  }
+}
+
+class _ContactActionButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ContactActionButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final teal = AppTheme.brandTeal(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: AppTheme.subtleFill(context),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 20, color: teal),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary(context),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

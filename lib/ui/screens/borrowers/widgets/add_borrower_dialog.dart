@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../../../models/borrower.dart';
 import '../../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 
 class AddBorrowerDialog extends StatefulWidget {
   final Borrower? existingBorrower;
@@ -26,8 +27,10 @@ class _AddBorrowerDialogState extends State<AddBorrowerDialog> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.existingBorrower?.name ?? '');
-    _phoneController = TextEditingController(text: widget.existingBorrower?.phone ?? '');
+    _nameController =
+        TextEditingController(text: widget.existingBorrower?.name ?? '');
+    _phoneController =
+        TextEditingController(text: widget.existingBorrower?.phone ?? '');
   }
 
   @override
@@ -43,8 +46,15 @@ class _AddBorrowerDialogState extends State<AddBorrowerDialog> {
     final appState = AppState.of(context);
 
     return AlertDialog(
+      backgroundColor: AppTheme.cardBackground(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(isEditing ? 'Edit Friend' : 'Add Friend'),
+      title: Text(
+        isEditing ? 'Edit Friend' : 'Add Friend',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: AppTheme.textPrimary(context),
+        ),
+      ),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -90,7 +100,9 @@ class _AddBorrowerDialogState extends State<AddBorrowerDialog> {
             if (!_formKey.currentState!.validate()) return;
 
             final name = _nameController.text.trim();
-            final phone = _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim();
+            final phone = _phoneController.text.trim().isEmpty
+                ? null
+                : _phoneController.text.trim();
 
             if (isEditing) {
               await appState.updateBorrower(

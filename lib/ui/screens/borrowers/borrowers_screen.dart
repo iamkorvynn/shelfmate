@@ -1,7 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shelfmate/models/borrower.dart';
+import 'package:shelfmate/models/loan.dart';
+import 'package:shelfmate/models/loan_status.dart';
+import 'package:shelfmate/services/date_formatter.dart';
 import 'package:shelfmate/state/app_state.dart';
+import 'package:shelfmate/ui/common/borrower_avatar.dart';
 import 'package:shelfmate/ui/common/empty_state_view.dart';
+import 'package:shelfmate/ui/common/shelf_app_bar.dart';
+import 'package:shelfmate/ui/common/status_badge.dart';
+import 'package:shelfmate/ui/theme/app_theme.dart';
 import 'borrower_detail_screen.dart';
 import 'widgets/add_borrower_dialog.dart';
 
@@ -41,14 +48,40 @@ class _BorrowersScreenState extends State<BorrowersScreen> {
     }).toList();
   }
 
+  Loan? _nextLoanForBorrower(List<Loan> activeLoans, int? borrowerId) {
+    if (borrowerId == null) return null;
+    final matching = activeLoans.where((l) => l.borrowerId == borrowerId).toList();
+    if (matching.isEmpty) return null;
+    matching.sort((a, b) => a.expectedReturnDate.compareTo(b.expectedReturnDate));
+    return matching.first;
+  }
+
+  String _dueLabelForLoan(Loan loan) {
+    final urgency = loan.getUrgency();
+    switch (urgency) {
+      case DueUrgency.overdue:
+        return 'Overdue ${loan.daysOverdue()}d';
+      case DueUrgency.dueToday:
+        return 'Due today';
+      case DueUrgency.dueTomorrow:
+        return 'Due tomorrow';
+      case DueUrgency.dueSoon:
+      case DueUrgency.onSchedule:
+        return 'Due ${DateFormatter.formatDate(loan.expectedReturnDate, short: true)}';
+      case DueUrgency.returned:
+        return 'All returned';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final appState = AppState.of(context);
     final borrowers = _filterBorrowers(appState.borrowers);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Friends & Borrowers'),
+      appBar: ShelfAppBar(
+        title: 'Friends & Borrowers',
+        onSettingsTap: () => appState.setNavIndex(4),
       ),
       body: Column(
         children: [
@@ -57,23 +90,55 @@ class _BorrowersScreenState extends State<BorrowersScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search friends by name or phone...',
-                prefixIcon: const Icon(Icons.search, size: 20),
+                hintText: 'Search borrowers...',
+                prefixIcon: Icon(
+                  Icons.search,
+                  size: 20,
+                  color: AppTheme.textSecondary(context),
+                ),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear, size: 18),
                         onPressed: () => _searchController.clear(),
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
             ),
           ),
+          if (borrowers.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 6, 18, 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Borrowers',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary(context),
+                    ),
+                  ),
+                  Text(
+                    '${borrowers.length} ${borrowers.length == 1 ? 'borrower' : 'borrowers'}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textSecondary(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Expanded(
             child: borrowers.isEmpty
                 ? EmptyStateView(
                     icon: Icons.people_outline_rounded,
-                    title: _searchQuery.isNotEmpty ? 'No matching friends' : 'No friends added yet',
+                    title: _searchQuery.isNotEmpty
+                        ? 'No matching friends'
+                        : 'No friends added yet',
                     message: _searchQuery.isNotEmpty
                         ? 'Try a different search term.'
                         : 'Keep a record of your friends so you can track what they borrow.',
@@ -81,83 +146,20 @@ class _BorrowersScreenState extends State<BorrowersScreen> {
                     onButtonPressed: () => AddBorrowerDialog.show(context),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 80, top: 4),
+                    padding: const EdgeInsets.only(bottom: 88, top: 4),
                     itemCount: borrowers.length,
                     itemBuilder: (ctx, index) {
                       final borrower = borrowers[index];
+                      final nextLoan = _nextLoanForBorrower(
+                        appState.activeLoans,
+                        borrower.id,
+                      );
+                      final DueUrgency? avatarUrgency =
+                          nextLoan?.getUrgency();
+
                       return Card(
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          leading: CircleAvatar(
-                            radius: 24,
-                            backgroundColor: const Color(0xFF006D77).withValues(alpha: 0.12),
-                            child: Text(
-                              borrower.name.isNotEmpty ? borrower.name[0].toUpperCase() : '?',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF006D77),
-                              ),
-                            ),
-                          ),
-                          title: Text(
-                            borrower.name,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (borrower.phone != null && borrower.phone!.isNotEmpty) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  borrower.phone!,
-                                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                                ),
-                              ],
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  if (borrower.activeLoansCount > 0)
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: Colors.amber.shade100,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        '${borrower.activeLoansCount} Out',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.amber.shade900,
-                                        ),
-                                      ),
-                                    )
-                                  else
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: Colors.grey.shade100,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        '0 Out',
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.grey.shade600,
-                                        ),
-                                      ),
-                                    ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    '${borrower.totalLoansCount} total',
-                                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
@@ -167,6 +169,90 @@ class _BorrowersScreenState extends State<BorrowersScreen> {
                               ),
                             );
                           },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            child: Row(
+                              children: [
+                                BorrowerAvatar(
+                                  name: borrower.name,
+                                  radius: 22,
+                                  urgency: avatarUrgency,
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        borrower.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 15,
+                                          color: AppTheme.textPrimary(context),
+                                        ),
+                                      ),
+                                      if (borrower.phone != null &&
+                                          borrower.phone!.isNotEmpty) ...[
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          borrower.phone!,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppTheme.textSecondary(context),
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 4),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            '${borrower.activeLoansCount} Out',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: borrower.activeLoansCount > 0
+                                                  ? AppTheme.brandTeal(context)
+                                                  : AppTheme.textSecondary(context),
+                                            ),
+                                          ),
+                                          Text(
+                                            ' · ${borrower.totalLoansCount} total',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: AppTheme.textSecondary(context),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                if (nextLoan != null)
+                                  StatusBadge(
+                                    urgency: nextLoan.getUrgency(),
+                                    customLabel: _dueLabelForLoan(nextLoan),
+                                  )
+                                else if (borrower.totalLoansCount > 0)
+                                  const StatusBadge(
+                                    urgency: DueUrgency.returned,
+                                    customLabel: 'All returned',
+                                  )
+                                else
+                                  Icon(
+                                    Icons.chevron_right,
+                                    color: AppTheme.textSecondary(context),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                       );
                     },

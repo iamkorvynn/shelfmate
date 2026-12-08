@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../services/backup_service.dart';
 import '../../../../state/app_state.dart';
+import '../../../theme/app_theme.dart';
 
 class CsvExportDialog extends StatelessWidget {
   final String csvContent;
@@ -18,30 +19,44 @@ class CsvExportDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: AppTheme.cardBackground(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Export Data (CSV)'),
+      title: Text(
+        'Export Data (CSV)',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: AppTheme.textPrimary(context),
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Here is your CSV export of all lending records:',
-              style: TextStyle(fontSize: 13),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondary(context),
+              ),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               constraints: const BoxConstraints(maxHeight: 250),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
+                color: AppTheme.subtleFill(context),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.cardBorder(context)),
               ),
               child: SingleChildScrollView(
                 child: SelectableText(
                   csvContent,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    color: AppTheme.textPrimary(context),
+                  ),
                 ),
               ),
             ),
@@ -86,30 +101,44 @@ class JsonBackupDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      backgroundColor: AppTheme.cardBackground(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Backup Data (JSON)'),
+      title: Text(
+        'Backup Data (JSON)',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: AppTheme.textPrimary(context),
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Full database backup in JSON format. Save this safely to restore later.',
-              style: TextStyle(fontSize: 13),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondary(context),
+              ),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               constraints: const BoxConstraints(maxHeight: 250),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
+                color: AppTheme.subtleFill(context),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.cardBorder(context)),
               ),
               child: SingleChildScrollView(
                 child: SelectableText(
                   jsonContent,
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 11,
+                    color: AppTheme.textPrimary(context),
+                  ),
                 ),
               ),
             ),
@@ -168,16 +197,26 @@ class _JsonRestoreDialogState extends State<JsonRestoreDialog> {
     final appState = AppState.of(context);
 
     return AlertDialog(
+      backgroundColor: AppTheme.cardBackground(context),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Restore Data (JSON)'),
+      title: Text(
+        'Restore Data (JSON)',
+        style: TextStyle(
+          fontWeight: FontWeight.w700,
+          color: AppTheme.textPrimary(context),
+        ),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Paste your backup JSON below. Warning: restoring will overwrite current data!',
-              style: TextStyle(fontSize: 13),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppTheme.textSecondary(context),
+              ),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -188,7 +227,11 @@ class _JsonRestoreDialogState extends State<JsonRestoreDialog> {
                 errorText: _errorMessage,
                 hintStyle: const TextStyle(fontSize: 12),
               ),
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+              style: TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 11,
+                color: AppTheme.textPrimary(context),
+              ),
             ),
           ],
         ),
